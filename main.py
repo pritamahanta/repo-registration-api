@@ -3,6 +3,7 @@ from pydantic import BaseModel
 from urllib.parse import urlparse
 from fastapi.responses import JSONResponse
 import uuid
+import json
 
 app = FastAPI() 
 
@@ -58,6 +59,21 @@ def create_repo(url : Repo_create):
         **repo_data
     })
 
+
+
+@app.get("/repo/get")
+def get_all():
+
+    repo_list = []
+
+    for k, v in repos.items():
+        repo_list.append({
+            "id": k,
+            "owner": v["owner"],
+            "name": v["name"],
+            })
+
+    return JSONResponse(status_code=200, content=repo_list)
 
 @app.get("/health")
 def health_check():
