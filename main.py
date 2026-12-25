@@ -4,7 +4,6 @@ from urllib.parse import urlparse
 from fastapi.responses import JSONResponse
 import uuid
 
-
 app = FastAPI() 
 
 
@@ -35,8 +34,8 @@ def create_repo(url : Repo_create):
     if not name:
         raise HTTPException(status_code=400, detail="Invalid repository name")
 
-    repo_id = next((k for k, v in repos.items() if v == repo_data), None)
     repo_data = {"owner" : owner, "name": name}
+    repo_id = next((k for k, v in repos.items() if v == repo_data), None)
 
     if repo_id is not None:
 
