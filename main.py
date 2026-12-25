@@ -35,9 +35,19 @@ def create_repo(url : Repo_create):
     if not name:
         raise HTTPException(status_code=400, detail="Invalid repository name")
 
-    repo_id = str(uuid.uuid4())
+    repo_id = next((k for k, v in repos.items() if v == repo_data), None)
     repo_data = {"owner" : owner, "name": name}
 
+    if repo_id is not None:
+
+        return JSONResponse(status_code=200, 
+                            content={
+                                "message": "Repo is already there",
+                                "id": repo_id,
+                                **repo_data
+                            })
+
+    repo_id = str(uuid.uuid4())
     repos[repo_id] = repo_data
 
     return JSONResponse(status_code=201, content={
