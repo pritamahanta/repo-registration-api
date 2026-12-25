@@ -40,7 +40,8 @@ def create_repo(url : Repo_create):
 
     if repo_id is not None:
 
-        return JSONResponse(status_code=200, 
+        return JSONResponse(
+                            status_code=200, 
                             content={
                                 "message": "Repo is already there",
                                 "id": repo_id,
@@ -50,7 +51,9 @@ def create_repo(url : Repo_create):
     repo_id = str(uuid.uuid4())
     repos[repo_id] = repo_data
 
-    return JSONResponse(status_code=201, content={
+    return JSONResponse(
+        status_code=201, 
+        content={
         "message": "Repo has been created successfully",
         "id": repo_id,
         **repo_data
