@@ -1,6 +1,46 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+from urllib.parse import urlparse
+from fastapi.responses import JSONResponse
+
 
 app = FastAPI() 
+
+
+repos = {}
+
+
+class Repo_create(BaseModel):
+    url: str 
+
+
+@app.post("/repo/create")
+def create_repo(url : Repo_create):
+
+    parsed_url = urlparse(url.url)
+
+    if(parsed_url.scheme != 'https' or parsed_url.netloc != 'github.com'):
+        raise HTTPException(status_code=400, detail="Invalid url") 
+
+    path = parsed_url.path
+    parts = path.strip("/").split("/")
+
+    if(len(parts) != 2 or not all(parts)):
+        raise HTTPException(status_code=400, detail="Invalid repository path")
+
+    owner = parts[0]
+    name = parts[1]
+
+    repo_id = len(repos) + 1
+    repo_data = {"owner" : owner, "name": name}
+
+    repos[repo_id] = repo_data
+
+    return JSONResponse(status_code=201, content={
+        "message": "Repo has been created successfully",
+        "id": repo_id,
+        **repo_data
+    })
 
 
 @app.get("/health")
