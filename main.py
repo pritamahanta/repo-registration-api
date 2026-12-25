@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from urllib.parse import urlparse
 from fastapi.responses import JSONResponse
+import uuid
 
 
 app = FastAPI() 
@@ -31,7 +32,7 @@ def create_repo(url : Repo_create):
     owner = parts[0]
     name = parts[1]
 
-    repo_id = len(repos) + 1
+    repo_id = uuid.uuid4()
     repo_data = {"owner" : owner, "name": name}
 
     repos[repo_id] = repo_data
