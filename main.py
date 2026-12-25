@@ -29,10 +29,13 @@ def create_repo(url : Repo_create):
     if(len(parts) != 2 or not all(parts)):
         raise HTTPException(status_code=400, detail="Invalid repository path")
 
-    owner = parts[0]
-    name = parts[1]
+    owner = parts[0].lower()
+    name = parts[1].lower().removesuffix(".git")
 
-    repo_id = uuid.uuid4()
+    if not name:
+        raise HTTPException(status_code=400, detail="Invalid repository name")
+
+    repo_id = str(uuid.uuid4())
     repo_data = {"owner" : owner, "name": name}
 
     repos[repo_id] = repo_data
