@@ -62,7 +62,7 @@ def create_repo(url : Repo_create):
 
 
 @app.get("/repo/get")
-def get_all():
+def get_all_repos():
 
     repo_list = []
 
@@ -74,6 +74,19 @@ def get_all():
             })
 
     return JSONResponse(status_code=200, content=repo_list)
+
+@app.get("/repo/get/{repo_id}")
+def get_repo_by_id(repo_id : str):
+
+    if repo_id not in repos.keys():
+        raise HTTPException(status_code=404, detail="Repository not found")
+
+    repo_data = repos[repo_id]
+
+    return JSONResponse(status_code=200, content={
+        "id": repo_id,
+        **repo_data
+    })
 
 @app.get("/health")
 def health_check():
