@@ -66,4 +66,48 @@ def test_get_by_id():
     assert response.json()["name"] == "codetrail"
 
 
+def test_invalid_url():
 
+    repos.clear()
+
+    response = client.post(
+        "/repo/create",
+        json = {"url": "https://youtube.com/pritamahanta/codetrail"}
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Invalid url"
+    assert len(repos) == 0
+
+
+def test_duplicate_repo():
+
+    repos.clear()
+
+    first_response = client.post(
+        "/repo/create",
+        json = {"url" : "https://github.com/pritamahanta/codetrail"}
+    )
+
+    second_response = client.post(
+        "/repo/create",
+        json = {"url" : "https://github.com/pritamahanta/codetrail/"}
+    )
+
+
+    assert first_response.status_code == 201
+    assert len(repos) == 1
+    assert first_response.json()["id"] == second_response.json()["id"]
+    assert second_response.status_code == 200
+    assert first_response.json()["name"] == second_response.json()["name"]
+    assert first_response.json()["owner"] == second_response.json()["owner"]
+
+
+
+def test_repo_not_found():
+    repos.clear()
+
+    response = client.get("/repo/get/nonexistent-id")
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Repository not found"
