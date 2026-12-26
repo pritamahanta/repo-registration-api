@@ -23,8 +23,47 @@ def test_create_repo():
 
     assert response.status_code == 201 
 
-    data = response.json
+    data = response.json()
 
     assert data["owner"] == "pritamahanta"
     assert data["name"] == "codetrail"
     assert data["id"] in repos
+
+
+def test_get_all_repos():
+
+    repos.clear()
+
+    client.post(
+        "/repo/create",
+        json={"url": "https://github.com/pritamahanta/codetrail"}
+    )
+
+    response = client.get("/repo/get")
+
+    assert response.status_code == 200 
+    assert len(response.json()) == 1
+    assert response.json()[0]["owner"] == "pritamahanta"
+    assert response.json()[0]["name"] == "codetrail"
+
+
+def test_get_by_id():
+
+    repos.clear()
+
+    created = client.post(
+        "/repo/create",
+        json = {"url" : "https://github.com/pritamahanta/codetrail"}
+    )
+
+    repo_id = created.json()["id"] 
+
+    response = client.get(f"/repo/get/{repo_id}")
+
+    assert response.json()["id"] == repo_id
+    assert response.status_code == 200
+    assert response.json()["owner"] == "pritamahanta"
+    assert response.json()["name"] == "codetrail"
+
+
+
